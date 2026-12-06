@@ -76,18 +76,22 @@ function RegistroClientes() {
                 "http://localhost:8000/clientes/"
             );
 
-        if (respuesta.ok) {
-            const datos = await respuesta.json();
-            setClientes(datos);
+            if (respuesta.ok) {
+                const datos = await respuesta.json();
 
+                if (Array.isArray(datos)) {
+                    setClientes(datos);
+                } else {
+                    console.log("La respuesta no contiene una lista de clientes");
+                }
 
-        } else {
-            console.log("Error HTTP:", respuesta.status);
-        }    
+            } else {
+                console.log("Error HTTP:", respuesta.status);
+            }
 
         } catch (error) {
-            console.log("Error al obtener los clientes:", error);
-        }
+        console.log("Error al obtener los clientes:", error);
+    }
 }
 
     useEffect(() => {
