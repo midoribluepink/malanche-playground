@@ -54,6 +54,8 @@ function RegistroClientes() {
                 setTelefono("");
                 setFechaRegistro("");
                 setMensaje("Cliente registrado correctamente");
+
+                 obtenerClientes();
                                 
             } else {
                 setMensaje("No se pudo registrar el cliente");;
