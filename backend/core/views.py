@@ -1,21 +1,21 @@
-from django.views.decorators.csrf import ensure_csrf_cookie, csrf_protect
-from django.shortcuts import get_object_or_404
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from rest_framework import status
 
 from core.models import Comentario
 from core.serializers import ComentarioModelSerializer
 
+# ---- API COMENTARIOS HECHA EN DRF PARA REFRENCIA --------
+# ---------------------------------------------------------
 
-#---- API COMENTARIOS HECHA EN DRF PARA REFRENCIA --------
-#---------------------------------------------------------
 
 # Función que entrega un token CSRF
 @ensure_csrf_cookie
 @api_view(["GET"])
 def obtener_csrf(request):
     return Response({"mensaje": "Cookie CSRF configurada"})
+
 
 # Vista principal para localhost:8000/comentarios
 @csrf_protect
