@@ -4,6 +4,7 @@
 __pycache__/
 *.py[cod]
 *.pyo
+pyrightconfig.json
 
 # Entornos virtuales
 .venv/
