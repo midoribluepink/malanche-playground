@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect  } from "react";
+
+
 
 function RegistroClientes() {
 
@@ -7,6 +9,7 @@ function RegistroClientes() {
     const [telefono, setTelefono] = useState("");
     const [fechaRegistro, setFechaRegistro] = useState("");
     const [mensaje, setMensaje] = useState("");
+    const [clientes, setClientes] = useState([]);
 
     async function registrarCliente(evento) {
         evento.preventDefault();
@@ -50,22 +53,46 @@ function RegistroClientes() {
                 setApellidos("");
                 setTelefono("");
                 setFechaRegistro("");
+                setMensaje("Cliente registrado correctamente");
                                 
             } else {
-                console.log("Error HTTP:", respuesta.status);
+                setMensaje("No se pudo registrar el cliente");;
             }
 
             
 
         } catch (error) {
             console.log("Error al registrar el cliente:", error);
+            setMensaje("No se pudo conectar con el servidor");
         }
     
 
         
     }
 
+    async function obtenerClientes() {
+        try {
+            const respuesta = await fetch(
+                "http://localhost:8000/clientes/"
+            );
 
+        if (respuesta.ok) {
+            const datos = await respuesta.json();
+            setClientes(datos);
+
+
+        } else {
+            console.log("Error HTTP:", respuesta.status);
+        }    
+
+        } catch (error) {
+            console.log("Error al obtener los clientes:", error);
+        }
+}
+
+    useEffect(() => {
+        obtenerClientes();
+    }, []);    
 
     return (
         <div>
@@ -104,9 +131,42 @@ function RegistroClientes() {
             </form>
 
              <p>{mensaje}</p>
+
+             <h2>Clientes registrados</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Apellidos</th>
+                        <th>Teléfono</th>
+                        <th>Fecha de registro</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {clientes.length === 0 ? (
+                        <tr>
+                            <td colSpan="4">
+                                Todavía no hay clientes registrados
+                            </td>
+                        </tr>
+                    ) : (
+                        clientes.map((cliente) => (
+                            <tr key={cliente.id}>
+                                <td>{cliente.nombre}</td>
+                                <td>{cliente.apellidos}</td>
+                                <td>{cliente.telefono}</td>
+                                <td>{cliente.fecha_registro}</td>
+                            </tr>
+                        ))
+                    )}
+                </tbody>
+            </table>
 </div>
         
     );
 }
 
 export default RegistroClientes;
+
