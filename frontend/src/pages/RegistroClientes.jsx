@@ -1,6 +1,18 @@
 import { useState, useEffect  } from "react";
 
+function obtenerCookie(nombre) {
+    const cookies = document.cookie.split(";");
 
+    for (const cookie of cookies) {
+        const [clave, ...valor] = cookie.trim().split("=");
+
+        if (clave === nombre) {
+            return decodeURIComponent(valor.join("="));
+        }
+    }
+
+    return null;
+}
 
 function RegistroClientes() {
 
@@ -19,25 +31,36 @@ function RegistroClientes() {
             telefono.trim() === "" ||
             fechaRegistro === ""
         ) {
-        setMensaje("Debes completar todos los campos");
-        return;
+            setMensaje("Debes completar todos los campos");
+            return;
     }
         setMensaje("");
 
         const cliente = {
             nombre: nombre,
-            apellido: apellidos,
+            apellidos: apellidos,
             telefono: telefono,
             fecha_registro: fechaRegistro
         };
 
         try {
+
+            const csrfToken = obtenerCookie("csrftoken");
+
+            if (!csrfToken) {
+                console.log("No se encontró el token CSRF");
+                setMensaje("No se pudo obtener el token de seguridad");
+                return;
+            }  
+
             const respuesta = await fetch(
                 "http://localhost:8000/clientes/",
                 {
                     method: "POST",
+                    credentials: "include",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
                     },
                     body: JSON.stringify(cliente)
                 }
@@ -55,10 +78,10 @@ function RegistroClientes() {
                 setFechaRegistro("");
                 setMensaje("Cliente registrado correctamente");
 
-                 obtenerClientes();
+                await obtenerClientes();
                                 
             } else {
-                setMensaje("No se pudo registrar el cliente");;
+                setMensaje("No se pudo registrar el cliente");
             }
 
             
@@ -97,8 +120,21 @@ function RegistroClientes() {
 }
 
     useEffect(() => {
-        obtenerClientes();
-    }, []);    
+        async function inicializar() {
+            try {
+                await fetch("http://localhost:8000/csrf/", {
+                    credentials: "include"
+                });
+
+                await obtenerClientes();
+
+            } catch (error) {
+                console.log("Error al inicializar:", error);
+            }
+        }
+
+        inicializar();
+    }, []);   
 
     return (
         <div>
