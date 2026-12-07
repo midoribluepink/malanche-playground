@@ -40,7 +40,7 @@ function RegistroClientes() {
             nombre: nombre,
             apellidos: apellidos,
             telefono: telefono,
-            fecha_registro: fechaRegistro
+            fecha_inicio: fechaRegistro
         };
 
         try {
@@ -199,7 +199,7 @@ function RegistroClientes() {
                                 <td>{cliente.nombre}</td>
                                 <td>{cliente.apellidos}</td>
                                 <td>{cliente.telefono}</td>
-                                <td>{cliente.fecha_registro}</td>
+                                <td>{cliente.fecha_inicio}</td>
                             </tr>
                         ))
                     )}
