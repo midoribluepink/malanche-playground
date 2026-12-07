@@ -1,5 +1,6 @@
 import { useState, useEffect  } from "react";
 
+// Lee una cookie por nombre y conserva cualquier signo "=" dentro de su valor.
 function obtenerCookie(nombre) {
     const cookies = document.cookie.split(";");
 
@@ -15,7 +16,7 @@ function obtenerCookie(nombre) {
 }
 
 function RegistroClientes() {
-
+    // Estados controlados del formulario y de la lista mostrada en la tabla.
     const [nombre, setNombre] = useState("");
     const [apellidos, setApellidos] = useState("");
     const [telefono, setTelefono] = useState("");
@@ -25,6 +26,8 @@ function RegistroClientes() {
 
     async function registrarCliente(evento) {
         evento.preventDefault();
+
+        // Evita enviar datos incompletos al servidor.
         if (
             nombre.trim() === "" ||
             apellidos.trim() === "" ||
@@ -33,9 +36,10 @@ function RegistroClientes() {
         ) {
             setMensaje("Debes completar todos los campos");
             return;
-    }
+        }
         setMensaje("");
 
+        // Convierte los valores del formulario al formato esperado por la API.
         const cliente = {
             nombre: nombre,
             apellidos: apellidos,
@@ -47,12 +51,14 @@ function RegistroClientes() {
 
             const csrfToken = obtenerCookie("csrftoken");
 
+            // Django requiere este token para aceptar peticiones de modificación.
             if (!csrfToken) {
                 console.log("No se encontró el token CSRF");
                 setMensaje("No se pudo obtener el token de seguridad");
                 return;
             }  
 
+            // credentials: "include" permite enviar la cookie de sesión al backend.
             const respuesta = await fetch(
                 "http://localhost:8000/clientes/",
                 {
@@ -72,6 +78,7 @@ function RegistroClientes() {
 
                 console.log(datos);
 
+                // Limpia el formulario y actualiza la tabla después de registrar.
                 setNombre("");
                 setApellidos("");
                 setTelefono("");
@@ -81,6 +88,7 @@ function RegistroClientes() {
                 await obtenerClientes();
                                 
             } else {
+                console.log("Error HTTP:", respuesta.status);
                 setMensaje("No se pudo registrar el cliente");
             }
 
@@ -97,6 +105,7 @@ function RegistroClientes() {
 
     async function obtenerClientes() {
         try {
+            // Consulta el listado completo para mantener la tabla sincronizada.
             const respuesta = await fetch(
                 "http://localhost:8000/clientes/"
             );
@@ -122,6 +131,7 @@ function RegistroClientes() {
     useEffect(() => {
         async function inicializar() {
             try {
+                // Solicita al backend la cookie CSRF antes de permitir el registro.
                 await fetch("http://localhost:8000/csrf/", {
                     credentials: "include"
                 });
