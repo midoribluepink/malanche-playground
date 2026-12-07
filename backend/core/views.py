@@ -1,14 +1,11 @@
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from rest_framework import status
 from rest_framework.decorators import api_view
-from rest_framework.response import Response
 from rest_framework.request import Request
+from rest_framework.response import Response
 
 from core.models import Cliente, Comentario
 from core.serializers import ClienteModelSerializer, ComentarioModelSerializer
-
-# ---- API COMENTARIOS HECHA EN DRF PARA REFRENCIA --------
-# ---------------------------------------------------------
 
 
 # Función que entrega un token CSRF
@@ -37,6 +34,10 @@ def listar_clientes(request: Request) -> Response:
     serializer.save()
 
     return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+# ---- API COMENTARIOS HECHA EN DRF PARA REFRENCIA --------
+# ---------------------------------------------------------
 
 
 # Vista principal para localhost:8000/comentarios
