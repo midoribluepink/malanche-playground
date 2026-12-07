@@ -26,4 +26,3 @@ class Comentario(models.Model):
     # Previsualización del objeto Comentario
     def __str__(self):
         return f"{self.texto[:25]}"
-

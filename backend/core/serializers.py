@@ -3,7 +3,7 @@ from rest_framework import serializers
 from core.models import Cliente, Comentario
 
 
-class ClientModelSerializer(serializers.ModelSerializer):
+class ClienteModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cliente
         fields = ["id", "nombre", "apellidos", "telefono", "fecha_registro"]
@@ -24,4 +24,3 @@ class ComentarioModelSerializer(serializers.ModelSerializer):
                 "El campo 'texto' debe ser una cadena de texto"
             )
         return value
-
