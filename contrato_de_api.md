@@ -1,6 +1,6 @@
 # Contrato de API de clientes
 
-Implementación de referencia: `backend-r` (`980c2fd`).
+Implementación de referencia: `backend-r` (`9e702d2`).
 
 ## Conexión local
 
@@ -46,7 +46,7 @@ Django envía `csrftoken` mediante `Set-Cookie`. El valor del token se obtiene d
 
 ## Modelo `Cliente`
 
-Django usa `CharField` para `nombre`, `apellidos` y `telefono`. El teléfono admite una cadena vacía. La clave primaria `id` es un `BigAutoField` y `fecha_registro` es un `DateField` con `auto_now_add=True`.
+Django usa `CharField` para `nombre`, `apellidos` y `telefono`. El teléfono admite una cadena vacía. La clave primaria `id` es un `BigAutoField` y `fecha_inicio` es un `DateField` sin valor predeterminado.
 
 `ClienteModelSerializer` expone los cinco campos. La columna Entrada describe el cuerpo de `POST /clientes/`.
 
@@ -56,7 +56,7 @@ Django usa `CharField` para `nombre`, `apellidos` y `telefono`. El teléfono adm
 | `apellidos` | Cadena | Obligatorio | Entre 1 y 150 caracteres tras recortar espacios en los extremos. |
 | `telefono` | Cadena | Opcional | Hasta 20 caracteres tras recortar espacios. Puede ser `""` y puede omitirse. Si se omite al crear, se devuelve `""`. Sin validación de formato telefónico. |
 | `id` | Entero | Solo lectura | Lo genera la base de datos. |
-| `fecha_registro` | Cadena de fecha | Solo lectura | Django la asigna al crear. Formato `AAAA-MM-DD`. |
+| `fecha_inicio` | Cadena de fecha | Obligatorio | El frontend debe enviar una fecha válida en formato `AAAA-MM-DD`. |
 
 Los campos de texto rechazan `null`. DRF puede convertir números JSON a texto en estos campos. Desde React, envía cadenas para preservar valores como un teléfono con ceros iniciales. Los campos de solo lectura y las claves ajenas al serializador se ignoran al procesar la entrada.
 
@@ -75,7 +75,7 @@ Devuelve todos los clientes. Entrada: sin cuerpo ni parámetros obligatorios. Ac
     "nombre": "Ana",
     "apellidos": "Martínez",
     "telefono": "5550000000",
-    "fecha_registro": "2026-12-07"
+    "fecha_inicio": "2026-12-07"
   }
 ]
 ```
@@ -89,19 +89,19 @@ Crea un cliente. Acceso anónimo con CSRF obligatorio. Envía un objeto JSON seg
 **Petición:** `POST /clientes/` con `Accept: application/json`, `Content-Type: application/json`, cookie `csrftoken` y encabezado `X-CSRFToken`.
 
 ```json
-{"nombre":"Ana","apellidos":"Martínez","telefono":"5550000000"}
+{"nombre":"Ana","apellidos":"Martínez","telefono":"5550000000","fecha_inicio":"2026-12-07"}
 ```
 
 **`201 Created`**
 
 ```json
-{"id":1,"nombre":"Ana","apellidos":"Martínez","telefono":"5550000000","fecha_registro":"2026-12-07"}
+{"id":1,"nombre":"Ana","apellidos":"Martínez","telefono":"5550000000","fecha_inicio":"2026-12-07"}
 ```
 
 **`400 Bad Request`** si falta un campo obligatorio, un valor incumple las reglas o el cuerpo es inválido. Por ejemplo, al enviar solo `{"nombre":"Ana"}`, la respuesta de validación tiene esta forma. El texto predeterminado de DRF puede variar según el idioma.
 
 ```json
-{"apellidos":["This field is required."]}
+{"apellidos":["This field is required."],"fecha_inicio":["This field is required."]}
 ```
 
 ## Errores que debe manejar React
