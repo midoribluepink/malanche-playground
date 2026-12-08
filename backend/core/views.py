@@ -1,62 +1,60 @@
-from django.http import HttpResponseNotAllowed, JsonResponse
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.request import Request
+from rest_framework.response import Response
 
-from core.models import Comentario
+from core.models import Cliente, Comentario
+from core.serializers import ClienteModelSerializer, ComentarioModelSerializer
 
-import json
 
+# Función que entrega un token CSRF
 @ensure_csrf_cookie
+@api_view(["GET"])
 def obtener_csrf(request):
-    return JsonResponse({"mensaje": "Cookie CSRF configurada"})
+    return Response({"mensaje": "Cookie CSRF configurada"})
+
+
+# Vista principal para localhost:8000/clientes
+@csrf_protect
+@api_view(["GET", "POST"])
+def listar_clientes(request: Request) -> Response:
+
+    # Si es el método es GET muestra los clientes
+    if request.method == "GET":
+        cliente = Cliente.objects.all()
+        serializer = ClienteModelSerializer(cliente, many=True)
+
+        return Response(serializer.data)
+
+    # Si el método no es GET, se deduce que es POST y valida los tipos con el serializer
+
+    serializer = ClienteModelSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+
+    return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+# ---- API COMENTARIOS HECHA EN DRF PARA REFRENCIA --------
+# ---------------------------------------------------------
+
 
 # Vista principal para localhost:8000/comentarios
-def listar_comentarios(request):
-    
+@csrf_protect
+@api_view(["GET", "POST"])
+def listar_comentarios(request: Request) -> Response:
+
+    # Si el método es GET consulta los comentarios
     if request.method == "GET":
-        comentarios = list(Comentario.objects.values())
+        comentarios = Comentario.objects.all()
+        serializer = ComentarioModelSerializer(comentarios, many=True)
 
-        return JsonResponse(comentarios, safe=False, status=200)
+        return Response(serializer.data)
 
-    if request.method == "POST":
+    # Si el método no es GET, se deduce que es POST y aplica las validaciones del serializer
+    serializer = ComentarioModelSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
 
-        # Obtenemos un JSON enviado desde el frontend
-        try:
-            datos = json.loads(request.body)
-        except json.JSONDecodeError:
-            return JsonResponse({"error": "No se proporcionó un JSON válido"}, status=400)
-
-        #Comprobamos que sea un diccionario
-        if not isinstance(datos, dict):
-            return JsonResponse({"error": "No se ha proporcionado un diccionario válido"}, status=400)
-
-        #Comprobamos que "texto" esté en el diccionario
-        if "texto" not in datos:
-            return JsonResponse({"error": "Debe proporcionar el campo texto"}, status=400)
-
-        texto = datos["texto"]
-
-        #Comprobamos que el valor de "texto" sea una cadena
-        if not isinstance(texto, str):
-            return JsonResponse({"error": "El valor de 'texto' no es una cadena"}, status=400)
-
-        texto = texto.strip()
-
-        #Comprobamos que texto no sea una cadena vacía
-        if not texto:
-            return JsonResponse({"error": "El campo texto es una cadena vacía"}, status=400)
-
-        #Guradamos el comentario en la base de datos
-        comentario_nuevo = Comentario.objects.create(
-            texto=texto
-        )
-
-        #Construimos un diccionario para mandar el comentario
-        comentario_nuevo_dict = {
-            "id": comentario_nuevo.id,
-            "texto": comentario_nuevo.texto
-        }
-
-        #Mandamos el comentario nuevo junto con el código de estado 201 (created)
-        return JsonResponse(comentario_nuevo_dict, status=201)
-
-    return HttpResponseNotAllowed(["GET"])
+    return Response(serializer.data, status=status.HTTP_201_CREATED)
