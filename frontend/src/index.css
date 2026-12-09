@@ -1,16 +1,192 @@
+:root {
+    font-family: system-ui, sans-serif;
+    color: #352b33;
+    background: #f5f1eb;
+    --ink: #352b33;
+    --berry: #874359;
+    --paper: #fffdf9;
+    --shadow: 3px 3px 0 #e5d6da;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    min-width: 400px;
     min-height: 100vh;
-    font-family: Arial, sans-serif;
-    background-color: pink;
+    background:
+        radial-gradient(circle at 2px 2px, #e3d7d1 1px, transparent 1.5px) 0 0 / 18px 18px,
+        linear-gradient(145deg, #f1e6e7, #f7f3ed 45%, #f5f1eb);
 }
 
-#root {
+#root > div {
+    width: min(100% - 2rem, 52rem);
+    margin-inline: auto;
+    padding-block: clamp(2rem, 8vw, 5rem);
+}
+
+h1 {
+    position: relative;
+    width: fit-content;
+    margin: 0 auto 1.75rem;
+    padding: 0.3em 0.55em;
+    border: 1px solid #bca6af;
+    border-radius: 0.2em 0.65em 0.2em 0.65em;
+    box-shadow: var(--shadow);
+    background: #eedbe1;
+    font-size: clamp(1.65rem, 5vw, 2.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+form,
+table {
     width: 100%;
-    min-height: 100vh;
+    border: 1px solid #bca6af;
+    border-radius: 1rem;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+}
+
+form {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: clamp(1rem, 4vw, 2rem);
+}
+
+label {
+    font-weight: 750;
+}
+
+input,
+button {
+    min-width: 0;
+    min-height: 2.75rem;
+    border: 1px solid #bca6af;
+    border-radius: 0.55rem;
+    font: inherit;
+}
+
+input {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    background: #fbf8f5;
+    color: var(--ink);
+}
+
+button {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 0.25rem;
+    padding: 0.55rem 1rem;
+    border-color: var(--berry);
+    background: var(--berry);
+    color: white;
+    box-shadow: 3px 3px 0 #d9c0c9;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #71364a;
+}
+
+button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+:where(input, button):focus-visible {
+    outline: 3px solid #75416c;
+    outline-offset: 3px;
+}
+
+form + p:empty {
+    display: none;
+}
+
+form + p {
+    width: fit-content;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid #bca6af;
+    border-radius: 0.8rem 0.8rem 0.8rem 0.2rem;
+    background: #fffdf9;
+    font-weight: 650;
+}
+
+h2 {
+    margin: 2rem 0 0.75rem;
+    color: #654052;
+    font-size: clamp(1.2rem, 4vw, 1.6rem);
+    font-weight: 850;
+}
+
+table {
+    table-layout: fixed;
+    border-spacing: 0;
+    overflow: hidden;
+}
+
+th,
+td {
+    padding: 0.75rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+th {
+    border-bottom: 1px solid #bca6af;
+    background: #f0e2e6;
+}
+
+tbody tr:nth-child(even) {
+    background: #faf5f4;
+}
+
+tbody tr + tr td {
+    border-top: 1px solid #eadde0;
+}
+
+td[colspan] {
+    text-align: center;
+}
+
+@media (min-width: 45rem) {
+    h1::after {
+        position: absolute;
+        inset-inline-start: calc(100% + 0.75rem);
+        bottom: 0;
+        width: 5.25rem;
+        height: 5.25rem;
+        background: url("./assets/tsundere.png") center / contain no-repeat;
+        content: "";
+        pointer-events: none;
+    }
+}
+
+@media (max-width: 35rem) {
+    form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+
+    input {
+        margin-bottom: 0.4rem;
+    }
+
+    button {
+        grid-column: 1;
+        justify-self: stretch;
+    }
+
+    th,
+    td {
+        padding: 0.55rem 0.35rem;
+        font-size: 0.8rem;
+    }
 }
