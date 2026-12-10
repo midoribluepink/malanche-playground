@@ -4,8 +4,8 @@ from rest_framework.decorators import api_view
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from core.models import Cliente, Comentario
-from core.serializers import ClienteModelSerializer, ComentarioModelSerializer
+from core.models import Cliente
+from core.serializers import ClienteModelSerializer
 
 
 # Función que entrega un token CSRF
@@ -30,30 +30,6 @@ def listar_clientes(request: Request) -> Response:
     # Si el método no es GET, se deduce que es POST y valida los tipos con el serializer
 
     serializer = ClienteModelSerializer(data=request.data)
-    serializer.is_valid(raise_exception=True)
-    serializer.save()
-
-    return Response(serializer.data, status=status.HTTP_201_CREATED)
-
-
-# ---- API COMENTARIOS HECHA EN DRF PARA REFRENCIA --------
-# ---------------------------------------------------------
-
-
-# Vista principal para localhost:8000/comentarios
-@csrf_protect
-@api_view(["GET", "POST"])
-def listar_comentarios(request: Request) -> Response:
-
-    # Si el método es GET consulta los comentarios
-    if request.method == "GET":
-        comentarios = Comentario.objects.all()
-        serializer = ComentarioModelSerializer(comentarios, many=True)
-
-        return Response(serializer.data)
-
-    # Si el método no es GET, se deduce que es POST y aplica las validaciones del serializer
-    serializer = ComentarioModelSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     serializer.save()
 
