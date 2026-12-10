@@ -1,6 +1,6 @@
 # Contrato de API de clientes
 
-Implementación de referencia: `backend-r/detalle-cliente` (`dc24028`). Este contrato describe los cambios de esa rama, que aún no están integrados en `main`.
+Implementación de referencia: `backend-r/detalle-cliente` (`fde41f5`). Este contrato describe los cambios de esa rama, que aún no están integrados en `main`.
 
 ## Conexión local
 
@@ -56,7 +56,8 @@ Django envía `csrftoken` mediante `Set-Cookie`. El valor del token se obtiene d
 | `telefono` | Cadena | Opcional | Hasta 20 caracteres tras recortar espacios. Puede ser `""` y puede omitirse. Si se omite al crear, se devuelve `""`. Sin validación de formato telefónico. |
 | `id` | Entero | Solo lectura | Lo genera la base de datos. |
 | `fecha_inicio` | Cadena de fecha | Obligatorio | El frontend debe enviar una fecha válida en formato `AAAA-MM-DD`. |
-| `fecha_nacimiento` | Cadena de fecha o `null` | Opcional | Fecha válida en formato `AAAA-MM-DD`. Si se omite al crear, se devuelve `null`. |
+| `fecha_nacimiento` | Cadena de fecha o `null` | Opcional | Fecha válida en formato `AAAA-MM-DD`, igual o anterior a la fecha local del backend. Admite `null` y toma ese valor si se omite al crear. |
+| `edad` | Entero o `null` | Solo lectura | Años cumplidos según la fecha local del backend al generar la respuesta. Si `fecha_nacimiento` es `null`, devuelve `null`. |
 | `genero` | Cadena | Opcional | Hasta 30 caracteres. Admite `""` y se guarda así si se omite al crear. |
 | `telefono_contacto` | Cadena | Opcional | Hasta 20 caracteres, sin validación de formato telefónico. Admite `""` y se guarda así si se omite al crear. |
 | `suscripcion` | Cadena | Opcional | Hasta 20 caracteres. Admite `""` y se guarda así si se omite al crear. |
@@ -80,6 +81,7 @@ Devuelve todos los clientes. Entrada: sin cuerpo ni parámetros obligatorios. Ac
     "apellidos": "Martínez",
     "telefono": "5550000000",
     "fecha_nacimiento": null,
+    "edad": null,
     "genero": "",
     "telefono_contacto": "",
     "fecha_inicio": "2026-12-07",
@@ -110,6 +112,7 @@ Crea un cliente. Acceso anónimo con CSRF obligatorio. Envía un objeto JSON seg
   "apellidos": "Martínez",
   "telefono": "5550000000",
   "fecha_nacimiento": null,
+  "edad": null,
   "genero": "",
   "telefono_contacto": "",
   "fecha_inicio": "2026-12-07",
@@ -124,6 +127,12 @@ Crea un cliente. Acceso anónimo con CSRF obligatorio. Envía un objeto JSON seg
 {"apellidos":["This field is required."],"fecha_inicio":["This field is required."]}
 ```
 
+Si en `POST` o `PATCH` se envía una fecha de nacimiento posterior a la fecha local del backend, la API devuelve `400 Bad Request` con un error en el campo.
+
+```json
+{"fecha_nacimiento":["La fecha de nacimiento no puede ser futura"]}
+```
+
 ## `GET /clientes/{id}/`
 
 Recupera un cliente por su ID entero. Devuelve `200 OK` con un objeto como el de la respuesta de creación. Si no existe el cliente, devuelve `404 Not Found`.
@@ -136,7 +145,7 @@ Actualiza los campos enviados y conserva los valores de los campos omitidos. Env
 {"telefono_contacto":"5551234567","correo":"ana@example.com","fecha_nacimiento":"1995-05-10"}
 ```
 
-Devuelve `200 OK` con el objeto completo actualizado. Si algún valor es inválido, devuelve `400 Bad Request`. Si no existe el cliente, devuelve `404 Not Found`.
+Devuelve `200 OK` con el objeto completo actualizado, incluida la edad calculada a partir de la fecha de nacimiento resultante. Si algún valor es inválido, devuelve `400 Bad Request`. Si no existe el cliente, devuelve `404 Not Found`.
 
 ## `DELETE /clientes/{id}/`
 
