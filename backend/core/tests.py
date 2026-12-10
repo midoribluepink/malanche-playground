@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.test import TestCase
 from rest_framework import status
 
@@ -13,6 +15,12 @@ class ClientesTest(TestCase):
             nombre="Carlos",
             apellidos="Guzmán Salcedo",
             telefono="5598341284",
+            fecha_inicio=date(2026, 12, 7),
+            fecha_nacimiento=date(1990, 6, 15),
+            genero="Masculino",
+            telefono_contacto="5598341285",
+            suscripcion="Mensual",
+            correo="carlos@example.com",
         )
 
     # Prueba del método GET para obtener los clientes
@@ -31,6 +39,16 @@ class ClientesTest(TestCase):
 
         # Se comprueba que se regresó el cliente de la base de datos
         self.assertEqual(datos_respuesta[0]["nombre"], "Carlos")
+        campos_nuevos = {
+            "fecha_nacimiento": "1990-06-15",
+            "genero": "Masculino",
+            "telefono_contacto": "5598341285",
+            "suscripcion": "Mensual",
+            "correo": "carlos@example.com",
+        }
+        for campo, valor in campos_nuevos.items():
+            with self.subTest(campo=campo):
+                self.assertEqual(datos_respuesta[0][campo], valor)
 
     def test_crear_cliente(self):
         url = "/clientes/"
@@ -40,6 +58,7 @@ class ClientesTest(TestCase):
             "nombre": "Ana",
             "apellidos": "Martínez",
             "telefono": "5592353243",
+            "fecha_inicio": "2026-12-07",
         }
 
         # Se construye la petición POST con los datos anteriores
@@ -62,35 +81,110 @@ class ClientesTest(TestCase):
         url = "/clientes/"
 
         casos = [
-            {"apellidos": "García López"},  # Sin nombre
-            {"nombre": "Arturo"},  # Sin apellidos
-            {
-                "nombre": "a" * 102,
-                "apellidos": "García López",
-            },  # Nombre > 100 caracteres
-            {
-                "nombre": "Arturo",
-                "apellidos": "García López",
-                "telefono": "5" * 22,
-            },  # telefono > 20 caracteres
-            '{"nombre": "Arturo", "apellidos": "García López}',  # Json mal formado
-            34,  # No es un diccionario
+            ({"apellidos": "García López"}, "nombre"),
+            ({"nombre": "Arturo"}, "apellidos"),
+            ({"nombre": "a" * 102, "apellidos": "García López"}, "nombre"),
+            (
+                {"nombre": "Arturo", "apellidos": "García López", "telefono": "5" * 22},
+                "telefono",
+            ),
         ]
 
-        for caso in casos:
-            with self.subTest(datos=caso):
-                # Se construye la petición POST
-
-                respuesta = self.client.post(
-                    url,
-                    caso,
-                    content_type="application/json",
-                )
-
-                # Se comprueba que el código de error corresponda a una petición inválida
+        for datos, campo in casos:
+            with self.subTest(campo=campo):
+                datos["fecha_inicio"] = "2026-12-07"
+                respuesta = self.client.post(url, datos, content_type="application/json")
                 self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(set(respuesta.json()), {campo})
+                self.assertEqual(Cliente.objects.count(), 1)
 
-                # Se comprueba que no se haya modificado la base de datos
+        for cuerpo in ('{"nombre": "Arturo", "apellidos": "García López}', 34):
+            with self.subTest(cuerpo=cuerpo):
+                respuesta = self.client.post(url, cuerpo, content_type="application/json")
+                self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(Cliente.objects.count(), 1)
+
+    def test_crear_cliente_con_campos_nuevos_omitidos_o_vacios(self):
+        valores_esperados = {
+            "fecha_nacimiento": None,
+            "genero": "",
+            "telefono_contacto": "",
+            "suscripcion": "",
+            "correo": "",
+        }
+
+        for campos_opcionales in ({}, valores_esperados):
+            with self.subTest(campos_opcionales=campos_opcionales):
+                datos = {
+                    "nombre": "Ana",
+                    "apellidos": "Martínez",
+                    "fecha_inicio": "2026-12-07",
+                    **campos_opcionales,
+                }
+                respuesta = self.client.post(
+                    "/clientes/", datos, content_type="application/json"
+                )
+                self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED)
+                cuerpo = respuesta.json()
+                cliente = Cliente.objects.get(pk=cuerpo["id"])
+                for campo, valor in valores_esperados.items():
+                    self.assertEqual(cuerpo[campo], valor, campo)
+                    self.assertEqual(getattr(cliente, campo), valor, campo)
+
+    def test_crear_cliente_con_campos_nuevos_validos(self):
+        campos_nuevos = {
+            "fecha_nacimiento": "2000-02-29",
+            "genero": "g" * 30,
+            "telefono_contacto": "5" * 20,
+            "suscripcion": "s" * 20,
+            "correo": "ana@example.com",
+        }
+        datos = {
+            "nombre": "Ana",
+            "apellidos": "Martínez",
+            "fecha_inicio": "2026-12-07",
+            **campos_nuevos,
+        }
+        respuesta = self.client.post(
+            "/clientes/", datos, content_type="application/json"
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED)
+        cuerpo = respuesta.json()
+        cliente = Cliente.objects.get(pk=cuerpo["id"])
+        self.assertEqual(cliente.fecha_nacimiento, date(2000, 2, 29))
+        for campo, valor in campos_nuevos.items():
+            with self.subTest(campo=campo):
+                self.assertEqual(cuerpo[campo], valor)
+                if campo != "fecha_nacimiento":
+                    self.assertEqual(getattr(cliente, campo), valor)
+
+    def test_rechazar_campos_nuevos_invalidos(self):
+        casos = [
+            ("fecha_nacimiento", "2001-02-29"),
+            ("genero", "g" * 31),
+            ("telefono_contacto", "5" * 21),
+            ("suscripcion", "s" * 21),
+            ("correo", "ana-sin-arroba"),
+            ("correo", "a" * 64 + "@" + ".".join(["b" * 63] * 3) + ".com"),
+            ("genero", None),
+            ("telefono_contacto", None),
+            ("suscripcion", None),
+            ("correo", None),
+        ]
+
+        for campo, valor in casos:
+            with self.subTest(campo=campo, valor=valor):
+                datos = {
+                    "nombre": "Ana",
+                    "apellidos": "Martínez",
+                    "fecha_inicio": "2026-12-07",
+                    campo: valor,
+                }
+                respuesta = self.client.post(
+                    "/clientes/", datos, content_type="application/json"
+                )
+                self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(set(respuesta.json()), {campo})
                 self.assertEqual(Cliente.objects.count(), 1)
 
 

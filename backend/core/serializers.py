@@ -6,7 +6,7 @@ from core.models import Cliente, Comentario
 class ClienteModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cliente
-        fields = ["id", "nombre", "apellidos", "telefono", "fecha_inicio"]
+        fields = "__all__"
         read_only_fields = ["id"]
 
 
