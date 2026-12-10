@@ -6,7 +6,12 @@ class Cliente(models.Model):
     nombre = models.CharField(max_length=100)
     apellidos = models.CharField(max_length=150)
     telefono = models.CharField(max_length=20, blank=True)
+    fecha_nacimiento = models.DateField(null=True, blank=True)
+    genero = models.CharField(max_length=30, blank=True)
+    telefono_contacto = models.CharField(max_length=20, blank=True)
     fecha_inicio = models.DateField()
+    suscripcion = models.CharField(max_length=20, blank=True)
+    correo = models.EmailField(blank=True)
 
     # Previsualización del objeto Cliente
     def __str__(self):
