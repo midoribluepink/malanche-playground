@@ -50,6 +50,27 @@ class ClientesTest(TestCase):
             with self.subTest(campo=campo):
                 self.assertEqual(datos_respuesta[0][campo], valor)
 
+    def test_detalle_cliente_actualiza_y_persiste_varios_campos(self):
+        url = f"/clientes/{self.cliente.pk}/"
+        cambios = {
+            "nombre": "José Carlos",
+            "telefono": "5551234567",
+            "correo": "carlos.nuevo@example.com",
+            "fecha_nacimiento": "1990-06-16",
+        }
+
+        respuesta = self.client.patch(url, cambios, content_type="application/json")
+
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
+        datos = respuesta.json()
+        self.cliente.refresh_from_db()
+        valores_guardados = {**cambios, "fecha_nacimiento": date(1990, 6, 16)}
+        for campo, valor in cambios.items():
+            with self.subTest(campo=campo):
+                self.assertEqual(datos[campo], valor)
+                self.assertEqual(getattr(self.cliente, campo), valores_guardados[campo])
+        self.assertEqual(self.cliente.apellidos, "Guzmán Salcedo")
+
     def test_crear_cliente(self):
         url = "/clientes/"
 

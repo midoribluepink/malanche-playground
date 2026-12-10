@@ -50,7 +50,8 @@ def detalle_cliente(request: Request, id: int) -> Response:
     # Si el método es patch se actualizan los datos del cliente según lo que se haya mandado
     if request.method == "PATCH":
         serializer = ClienteModelSerializer(cliente, data=request.data, partial=True)
-        serializer.is_valid()
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
 
         return Response(serializer.data)
 
