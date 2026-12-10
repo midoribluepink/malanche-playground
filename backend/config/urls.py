@@ -17,10 +17,11 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path
-from core.views import obtener_csrf, listar_clientes
+from core.views import obtener_csrf, listar_clientes, detalle_cliente
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("csrf/", obtener_csrf),
     path("clientes/", listar_clientes),
+    path("clientes/<int:id>/", detalle_cliente),
 ]

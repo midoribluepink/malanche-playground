@@ -1,4 +1,5 @@
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.request import Request
@@ -34,3 +35,25 @@ def listar_clientes(request: Request) -> Response:
     serializer.save()
 
     return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+# Vista para gestionar a un cliente en específico
+@csrf_protect
+@api_view(["GET", "PATCH", "DELETE"])
+def detalle_cliente(request: Request, id: int) -> Response:
+    cliente = get_object_or_404(Cliente, pk=id)
+
+    if request.method == "DELETE":
+        cliente.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    # Si el método es patch se actualizan los datos del cliente según lo que se haya mandado
+    if request.method == "PATCH":
+        serializer = ClienteModelSerializer(cliente, data=request.data, partial=True)
+        serializer.is_valid()
+
+        return Response(serializer.data)
+
+    # Si el método no es PATCH ni DELETE se deduce que es GET y se envían los datos del cliente
+    serializer = ClienteModelSerializer(cliente)
+    return Response(serializer.data)
