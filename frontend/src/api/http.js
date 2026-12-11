@@ -1,8 +1,12 @@
 const API_URL = "http://localhost:8000";
 
+// Realiza peticiones HTTP al backend y procesa sus respuestas.
 async function realizarPeticion(ruta, opciones = {}) {
   const url = API_URL + ruta;
-  const respuesta = await fetch(url, opciones);
+  const respuesta = await fetch(url, {
+    credentials: "include",
+    ...opciones,
+  });
 
   if (!respuesta.ok) {
     throw new Error(`Error HTTP: ${respuesta.status}`);
@@ -17,4 +21,23 @@ async function realizarPeticion(ruta, opciones = {}) {
   return datosRespuesta;
 }
 
-export { realizarPeticion };
+function obtenerCookie(nombre) {
+  const listaCookies = document.cookie.split(";");
+  const prefijo = nombre + "=";
+
+  for (const cookie of listaCookies) {
+    const cookieLimpia = cookie.trim();
+
+    if (cookieLimpia.startsWith(prefijo)) {
+      return cookieLimpia.slice(prefijo.length);
+    }
+  }
+
+  return null;
+}
+
+function obtenerCSRF() {
+  return realizarPeticion("/csrf/");
+}
+
+export { realizarPeticion, obtenerCookie, obtenerCSRF };
