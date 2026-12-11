@@ -1,6 +1,26 @@
 // Centraliza la URL base, el transporte con fetch y el acceso a la cookie CSRF.
 const API_URL = "http://localhost:8000";
 
+// Clase para manejar los errores HTTP
+
+class ErrorHTTP extends Error {
+  constructor(status, datos) {
+    super(`Error HTTP: ${status}`);
+
+    this.name = "ErrorHTTP";
+    this.status = status;
+    this.datos = datos;
+  }
+
+  esErrorCliente() {
+    return 400 <= this.status && this.status <= 499;
+  }
+
+  esErrorServidor() {
+    return 500 <= this.status && this.status <= 599;
+  }
+}
+
 // Petición asíncrona a una ruta relativa de la API. opciones contiene los
 // ajustes de fetch y puede sobrescribir sus valores predeterminados.
 // Resuelve con el JSON interpretado o con null si recibe 204. Rechaza ante
@@ -15,7 +35,14 @@ async function realizarPeticion(ruta, opciones = {}) {
   });
 
   if (!respuesta.ok) {
-    throw new Error(`Error HTTP: ${respuesta.status}`);
+    let datosError = null;
+    try {
+      datosError = await respuesta.json();
+    } catch {
+      datosError = null;
+    }
+
+    throw new ErrorHTTP(respuesta.status, datosError);
   }
 
   if (respuesta.status === 204) {
@@ -50,4 +77,4 @@ function obtenerCSRF() {
   return realizarPeticion("/csrf/");
 }
 
-export { realizarPeticion, obtenerCookie, obtenerCSRF };
+export { ErrorHTTP, realizarPeticion, obtenerCookie, obtenerCSRF };
