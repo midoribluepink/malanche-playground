@@ -61,6 +61,10 @@ function FormularioCliente({ onRegistrar }) {
 
       setFormulario(FORMULARIO_INICIAL);
     } catch (error) {
+      console.log("Error capturado:", error);
+      console.log("Mensaje:", error.message);
+      console.log("Es ErrorHTTP:", error instanceof ErrorHTTP);
+
       if (
         error instanceof ErrorHTTP &&
         error.status === 400 &&
@@ -75,11 +79,11 @@ function FormularioCliente({ onRegistrar }) {
 
         if (erroresGenerales.length > 0) {
           setError(erroresGenerales.join(" "));
-        } else if (Object.keys(erroresGenerales).length === 0) {
-          setError(error.message);
-        } else {
+        } else if (Object.keys(erroresCampos).length === 0) {
           setError(error.message);
         }
+      } else {
+        setError(error.message);
       }
     } finally {
       setEnviando(false);
