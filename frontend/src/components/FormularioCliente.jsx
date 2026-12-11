@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+// Los nombres de los controles coinciden con las claves del cuerpo JSON.
 const FORMULARIO_INICIAL = {
   nombre: "",
   apellidos: "",
@@ -12,14 +13,19 @@ const FORMULARIO_INICIAL = {
   correo: "",
 };
 
-// Plantilla de formulario de registro de clientes
+// Devuelve el formulario y delega el alta de clientes en la prop onRegistrar.
+// Espera que el callback reciba los campos actuales y rechace su promesa si falla el alta.
 function FormularioCliente({ onRegistrar }) {
-  // Campos del formulario como estados
+  // formulario contiene los valores editables que React refleja en los controles.
   const [formulario, setFormulario] = useState(FORMULARIO_INICIAL);
 
+  // enviando bloquea los controles mientras se espera la respuesta del alta.
+  // error guarda el mensaje del último intento fallido, o null.
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
 
+  // Recibe el evento de cambio y actualiza el campo identificado por name.
+  // Conserva el resto del borrador y no devuelve un valor.
   function actualizarCampo(evento) {
     const { name, value } = evento.target;
 
@@ -29,7 +35,9 @@ function FormularioCliente({ onRegistrar }) {
     }));
   }
 
-  // Función que crear un nuevo cliente
+  // Manejador asíncrono del envío. Recibe el evento, evita la navegación del
+  // formulario y espera el alta. Reinicia el borrador si la operación termina
+  // bien y lo conserva si falla. Su promesa se resuelve con undefined en ambos casos.
   async function registrarCliente(evento) {
     evento.preventDefault();
 

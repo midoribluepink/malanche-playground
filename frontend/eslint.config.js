@@ -3,6 +3,8 @@ import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
+// Configuración plana de ESLint para el código del frontend. Excluye la
+// salida de la compilación y aplica reglas de JavaScript y de los Hooks de React.
 export default [
   { ignores: ['dist'] },
   {
@@ -24,6 +26,7 @@ export default [
       ...js.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Avisa sobre exportaciones que pueden impedir Fast Refresh.
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },

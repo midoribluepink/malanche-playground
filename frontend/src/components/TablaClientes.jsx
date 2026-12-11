@@ -1,3 +1,5 @@
+// Recibe la lista por la prop clientes y devuelve una tabla, con una fila por
+// registro y el ID del servidor como clave estable. La edad proviene de la API.
 function TablaClientes({ clientes }) {
   return (
     <table>
