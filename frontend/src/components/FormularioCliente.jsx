@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ErrorHTTP } from "../api/http";
 import { separarErroresValidacion } from "../utils/errores";
+import { obtenerCambios } from "../utils/objetos";
 
 // Los nombres de los controles coinciden con las claves del cuerpo JSON.
 const FORMULARIO_INICIAL = {
@@ -17,13 +18,26 @@ const FORMULARIO_INICIAL = {
 
 // Delega el alta en onRegistrar. Si esa función rechaza su promesa, el
 // formulario conserva los datos escritos y muestra el error.
-function FormularioCliente({ onRegistrar }) {
-  const [formulario, setFormulario] = useState(FORMULARIO_INICIAL);
-
+function FormularioCliente({
+  onEnviar,
+  datosIniciales = FORMULARIO_INICIAL,
+  modo = "registro",
+  onCancelar,
+}) {
+  const [formulario, setFormulario] = useState(datosIniciales);
   const [erroresCampos, setErroresCampos] = useState({});
   // El fieldset se deshabilita durante el envío. error contiene el mensaje general.
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
+
+  const esEdicion = modo === "edicion";
+
+  const textoBoton = esEdicion ? "Guardar cambios" : "Registrar cliente";
+
+  const textoEnviando = esEdicion ? "Guardando..." : "Registrando...";
+
+  const cambios = obtenerCambios(datosIniciales, formulario);
+  const hayCambios = Object.keys(cambios).length > 0;
 
   // Usa name para actualizar el campo editado y borrar solo el error de ese campo.
   function actualizarCampo(evento) {
@@ -44,7 +58,7 @@ function FormularioCliente({ onRegistrar }) {
   }
 
   // Intercepta el envío del navegador y espera la confirmación antes de vaciar el formulario.
-  async function registrarCliente(evento) {
+  async function enviarFormulario(evento) {
     evento.preventDefault();
 
     setEnviando(true);
@@ -52,9 +66,11 @@ function FormularioCliente({ onRegistrar }) {
     setErroresCampos({});
 
     try {
-      await onRegistrar(formulario);
+      await onEnviar(formulario);
 
-      setFormulario(FORMULARIO_INICIAL);
+      if (modo === "registro") {
+        setFormulario(FORMULARIO_INICIAL);
+      }
     } catch (error) {
       // Un 400 con un cuerpo JSON de tipo objeto puede contener errores por campo.
       if (
@@ -83,7 +99,7 @@ function FormularioCliente({ onRegistrar }) {
   }
 
   return (
-    <form className="panel formulario" onSubmit={registrarCliente}>
+    <form className="panel formulario" onSubmit={enviarFormulario}>
       {error && (
         <p className="error-general" role="alert">
           {error}
@@ -150,7 +166,7 @@ function FormularioCliente({ onRegistrar }) {
             aria-invalid={Boolean(erroresCampos.fecha_nacimiento)}
             value={formulario.fecha_nacimiento}
             onChange={actualizarCampo}
-            required
+            required={!esEdicion}
           />
           {erroresCampos.fecha_nacimiento && (
             <p className="error-campo">
@@ -171,7 +187,9 @@ function FormularioCliente({ onRegistrar }) {
             required
           />
           {erroresCampos.fecha_inicio && (
-            <p className="error-campo">{erroresCampos.fecha_inicio.join(" ")}</p>
+            <p className="error-campo">
+              {erroresCampos.fecha_inicio.join(" ")}
+            </p>
           )}
         </div>
 
@@ -248,9 +266,18 @@ function FormularioCliente({ onRegistrar }) {
           )}
         </div>
 
-        <button className="boton" type="submit">
-          {enviando ? "Registrando..." : "Registrar cliente"}
+        <button
+          className="boton"
+          type="submit"
+          disabled={esEdicion && !hayCambios}
+        >
+          {enviando ? textoEnviando : textoBoton}
         </button>
+        {esEdicion && onCancelar && (
+          <button type="button" onClick={onCancelar}>
+            Cancelar
+          </button>
+        )}
       </fieldset>
     </form>
   );

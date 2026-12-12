@@ -17,7 +17,10 @@ function RegistroClientes() {
   }
 
   return (
-    <section className="pagina pagina-formulario" aria-labelledby="titulo-registro">
+    <section
+      className="pagina pagina-formulario"
+      aria-labelledby="titulo-registro"
+    >
       <header className="encabezado-pagina">
         <h1 id="titulo-registro">Registrar cliente</h1>
       </header>
@@ -33,7 +36,7 @@ function RegistroClientes() {
           </Link>
         </div>
       )}
-      <FormularioCliente onRegistrar={agregarCliente} />
+      <FormularioCliente onEnviar={agregarCliente} />
     </section>
   );
 }

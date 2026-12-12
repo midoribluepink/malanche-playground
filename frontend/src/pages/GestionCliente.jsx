@@ -1,6 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import { obtenerCliente, eliminarCliente } from "../api/clientes";
+import {
+  obtenerCliente,
+  eliminarCliente,
+  actualizarCliente,
+} from "../api/clientes";
+import FormularioCliente from "../components/FormularioCliente";
+import { prepararDatosCliente } from "../utils/clientes";
+import { obtenerCambios } from "../utils/objetos";
 
 function GestionCliente() {
   const [cliente, setCliente] = useState(null);
@@ -9,6 +16,8 @@ function GestionCliente() {
   const [confirmarEliminacion, setConfirmarEliminacion] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const [errorEliminacion, setErrorEliminacion] = useState(null);
+  const [editando, setEditando] = useState(false);
+  const [actualizacionExitosa, setActualizacionExitosa] = useState(false);
   const navegar = useNavigate();
 
   // useParams extrae el segmento :id de la ruta /clientes/:id.
@@ -35,6 +44,7 @@ function GestionCliente() {
     cargarCliente();
   }, [id]);
 
+  // Gestiona la eliminación de clientes y sus errores
   async function gestionarEliminacion() {
     if (eliminando) {
       return;
@@ -53,6 +63,24 @@ function GestionCliente() {
     }
   }
 
+  async function guardarCambios(formulario) {
+    const original = prepararDatosCliente(cliente);
+    const cambios = obtenerCambios(original, formulario);
+
+    if (cambios.fecha_nacimiento === "") {
+      cambios.fecha_nacimiento = null;
+    }
+
+    if (Object.keys(cambios).length === 0) {
+      return;
+    } else {
+      const clienteActualizado = await actualizarCliente(id, cambios);
+      setCliente(clienteActualizado);
+      setEditando(false);
+      setActualizacionExitosa(true);
+    }
+  }
+
   return (
     <section className="pagina" aria-labelledby="titulo-detalle">
       <header className="encabezado-pagina">
@@ -61,111 +89,146 @@ function GestionCliente() {
         </Link>
         <h1 id="titulo-detalle">Ficha del cliente</h1>
       </header>
+
       {cargando && (
         <p className="estado" role="status">
           Cargando cliente…
         </p>
       )}
+
       {error && (
         <p className="estado estado-error" role="alert">
           {error}
         </p>
       )}
+
       {!cargando && !error && cliente && (
         <>
-          <dl className="panel ficha">
-            <div>
-              <dt>Nombre</dt>
-              <dd>{cliente.nombre}</dd>
-            </div>
+          {editando ? (
+            <FormularioCliente
+              modo="edicion"
+              datosIniciales={prepararDatosCliente(cliente)}
+              onEnviar={guardarCambios}
+              onCancelar={() => setEditando(false)}
+            />
+          ) : (
+            // MODO CONSULTA
+            <>
+              {actualizacionExitosa && (
+                <p role="status" className="registro-exitoso">
+                  Cliente actualizado correctamente.
+                </p>
+              )}
 
-            <div>
-              <dt>Apellidos</dt>
-              <dd>{cliente.apellidos}</dd>
-            </div>
+              <dl className="panel ficha">
+                <div>
+                  <dt>Nombre</dt>
+                  <dd>{cliente.nombre}</dd>
+                </div>
 
-            <div>
-              <dt>Edad</dt>
-              <dd>{cliente.edad}</dd>
-            </div>
+                <div>
+                  <dt>Apellidos</dt>
+                  <dd>{cliente.apellidos}</dd>
+                </div>
 
-            <div>
-              <dt>Teléfono</dt>
-              <dd>{cliente.telefono}</dd>
-            </div>
+                <div>
+                  <dt>Edad</dt>
+                  <dd>{cliente.edad}</dd>
+                </div>
 
-            <div>
-              <dt>Fecha de nacimiento</dt>
-              <dd>{cliente.fecha_nacimiento}</dd>
-            </div>
+                <div>
+                  <dt>Teléfono</dt>
+                  <dd>{cliente.telefono}</dd>
+                </div>
 
-            <div>
-              <dt>Fecha de Inicio</dt>
-              <dd>{cliente.fecha_inicio}</dd>
-            </div>
+                <div>
+                  <dt>Fecha de nacimiento</dt>
+                  <dd>{cliente.fecha_nacimiento}</dd>
+                </div>
 
-            <div>
-              <dt>Género</dt>
-              <dd>{cliente.genero}</dd>
-            </div>
+                <div>
+                  <dt>Fecha de Inicio</dt>
+                  <dd>{cliente.fecha_inicio}</dd>
+                </div>
 
-            <div>
-              <dt>Teléfono de contacto</dt>
-              <dd>{cliente.telefono_contacto}</dd>
-            </div>
+                <div>
+                  <dt>Género</dt>
+                  <dd>{cliente.genero}</dd>
+                </div>
 
-            <div>
-              <dt>Suscripción</dt>
-              <dd>{cliente.suscripcion}</dd>
-            </div>
+                <div>
+                  <dt>Teléfono de contacto</dt>
+                  <dd>{cliente.telefono_contacto}</dd>
+                </div>
 
-            <div>
-              <dt>Correo electrónico</dt>
-              <dd>{cliente.correo}</dd>
-            </div>
-          </dl>
+                <div>
+                  <dt>Suscripción</dt>
+                  <dd>{cliente.suscripcion}</dd>
+                </div>
 
-          {!confirmarEliminacion && (
-            <button type="button" onClick={() => setConfirmarEliminacion(true)}>
-              Eliminar cliente
-            </button>
-          )}
-          {confirmarEliminacion && (
-            <div>
-              <p>
-                ¿Estás seguro de que deseas eliminar a este cliente? Esta acción
-                no se puede deshacer.
-              </p>
+                <div>
+                  <dt>Correo electrónico</dt>
+                  <dd>{cliente.correo}</dd>
+                </div>
+              </dl>
 
               <button
                 type="button"
-                disabled={eliminando}
                 onClick={() => {
-                  setConfirmarEliminacion(false);
-                  setErrorEliminacion(null);
+                  setActualizacionExitosa(false);
+                  setEditando(true);
                 }}
               >
-                Cancelar
+                Editar cliente
               </button>
 
-              <button
-                type="button"
-                disabled={eliminando}
-                onClick={gestionarEliminacion}
-              >
-                {eliminando ? "Eliminando..." : "Confirmar eliminación"}
-              </button>
-            </div>
-          )}
-          {errorEliminacion && (
-            <p role="alert" className="error-general">
-              {errorEliminacion}
-            </p>
+              {!confirmarEliminacion && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmarEliminacion(true)}
+                >
+                  Eliminar cliente
+                </button>
+              )}
+
+              {confirmarEliminacion && (
+                <div>
+                  <p>
+                    ¿Estás seguro de que deseas eliminar a este cliente? Esta
+                    acción no se puede deshacer.
+                  </p>
+
+                  <button
+                    type="button"
+                    disabled={eliminando}
+                    onClick={() => {
+                      setConfirmarEliminacion(false);
+                      setErrorEliminacion(null);
+                    }}
+                  >
+                    Cancelar
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={eliminando}
+                    onClick={gestionarEliminacion}
+                  >
+                    {eliminando ? "Eliminando..." : "Confirmar eliminación"}
+                  </button>
+                </div>
+              )}
+
+              {errorEliminacion && (
+                <p role="alert" className="error-general">
+                  {errorEliminacion}
+                </p>
+              )}
+            </>
           )}
         </>
       )}
     </section>
   );
 }
-
 export default GestionCliente;

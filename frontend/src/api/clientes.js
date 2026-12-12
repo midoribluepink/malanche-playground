@@ -18,6 +18,17 @@ async function eliminarCliente(id) {
   });
 }
 
+// Actualiza los datos de un cliente
+async function actualizarCliente(id, datosCliente) {
+  return await realizarPeticion(`/clientes/${id}/`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(datosCliente),
+  });
+}
+
 // Devuelve el registro creado por la API. El ID de la respuesta permite abrir el detalle.
 async function crearCliente(datosCliente) {
   return await realizarPeticion("/clientes/", {
@@ -29,4 +40,10 @@ async function crearCliente(datosCliente) {
   });
 }
 
-export { obtenerClientes, crearCliente, obtenerCliente, eliminarCliente };
+export {
+  obtenerClientes,
+  crearCliente,
+  obtenerCliente,
+  eliminarCliente,
+  actualizarCliente,
+};
