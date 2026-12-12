@@ -125,9 +125,7 @@ nav a:hover, nav a[aria-current="page"] { background: var(--lila); }
   background: var(--lila);
 }
 
-.boton,
-.ficha + button,
-.ficha + div > button {
+.boton {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
@@ -144,9 +142,33 @@ nav a:hover, nav a[aria-current="page"] { background: var(--lila); }
   cursor: pointer;
 }
 
-.boton:hover { background: #493167; }
+.boton:hover:where(:not(:disabled)) { background: #493167; }
 .boton-suave { background: var(--menta); color: #214d42; }
 .boton-suave:hover { background: #bde9d9; }
+
+.boton-secundario {
+  border-color: #cbbbd9;
+  color: var(--ciruela);
+  background: var(--papel);
+}
+.boton-secundario:enabled:hover { background: var(--lila); }
+
+.boton-alerta {
+  border-color: #e6b4c6;
+  color: #842848;
+  background: #fff1f5;
+}
+.boton-alerta:enabled:hover { background: #f9dce7; }
+
+.boton-peligro { background: #842848; }
+.boton-peligro:enabled:hover { background: #68203a; }
+
+.boton:disabled {
+  border-color: #d6cddd;
+  color: #665d70;
+  background: #ebe6ef;
+  cursor: not-allowed;
+}
 
 .pagina { max-width: 62rem; margin-inline: auto; }
 .pagina-formulario { max-width: 54rem; }
@@ -197,8 +219,7 @@ nav a:hover, nav a[aria-current="page"] { background: var(--lila); }
 }
 
 .formulario button { grid-column: 1 / -1; justify-self: start; }
-fieldset:disabled { opacity: .65; }
-fieldset:disabled button { cursor: wait; }
+.campo :disabled { opacity: .65; }
 .campo [aria-invalid="true"] { border-color: #aa4b69; background: #fff1f5; }
 
 .estado-error, .error-general, .error-campo { color: #842848; }
@@ -239,12 +260,11 @@ tbody tr:nth-child(even) { background: #fcf9ff; }
 .ficha > div { padding: .8rem 1rem; border-radius: .75rem; background: #f8f4fd; }
 .ficha dd { margin: .35rem 0 0; min-height: 1.35em; overflow-wrap: anywhere; }
 
-/* Las acciones de eliminación se muestran inmediatamente después de la ficha. */
-.ficha + :is(button, div) {
-  margin-block-start: 1.25rem;
-}
+.accion-ficha { margin-block-start: 1.25rem; }
+.accion-ficha + .accion-ficha { margin-inline-start: .65rem; }
 
-.ficha + div {
+.confirmacion-eliminacion {
+  margin-block-start: 1rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -256,45 +276,12 @@ tbody tr:nth-child(even) { background: #fcf9ff; }
   background: #fff1f5;
 }
 
-.ficha + div > p {
+.confirmacion-eliminacion > p {
   flex-basis: 100%;
   margin: 0 0 .35rem;
 }
 
-.ficha + button {
-  border-color: #e6b4c6;
-  color: #842848;
-  background: #fff1f5;
-}
-
-.ficha + div > button:first-of-type {
-  border-color: #cbbbd9;
-  color: var(--ciruela);
-  background: var(--papel);
-}
-
-.ficha + div > button:last-of-type {
-  background: #842848;
-}
-
-.ficha + button:hover {
-  background: #f9dce7;
-}
-
-.ficha + div > button:first-of-type:enabled:hover {
-  background: var(--lila);
-}
-
-.ficha + div > button:last-of-type:enabled:hover {
-  background: #68203a;
-}
-
-.ficha + div > button:disabled {
-  opacity: .65;
-  cursor: wait;
-}
-
-.ficha + div + .error-general {
+.confirmacion-eliminacion + .error-general {
   margin-block: .75rem 0;
 }
 
@@ -308,6 +295,7 @@ tbody tr:nth-child(even) { background: #fcf9ff; }
   .cabecera-interior { align-items: flex-start; flex-direction: column; }
   .formulario fieldset, .ficha { grid-template-columns: 1fr; }
   .formulario button { justify-self: stretch; }
-  .ficha + button, .ficha + div > button { width: 100%; }
+  .accion-ficha, .confirmacion-eliminacion > button { width: 100%; }
+  .accion-ficha + .accion-ficha { margin: .65rem 0 0; }
   th, td { padding-inline: .65rem; }
 }

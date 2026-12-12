@@ -174,6 +174,7 @@ function GestionCliente() {
               </dl>
 
               <button
+                className="boton boton-suave accion-ficha"
                 type="button"
                 onClick={() => {
                   setActualizacionExitosa(false);
@@ -185,6 +186,7 @@ function GestionCliente() {
 
               {!confirmarEliminacion && (
                 <button
+                  className="boton boton-alerta accion-ficha"
                   type="button"
                   onClick={() => setConfirmarEliminacion(true)}
                 >
@@ -193,13 +195,14 @@ function GestionCliente() {
               )}
 
               {confirmarEliminacion && (
-                <div>
+                <div className="confirmacion-eliminacion">
                   <p>
                     ¿Estás seguro de que deseas eliminar a este cliente? Esta
                     acción no se puede deshacer.
                   </p>
 
                   <button
+                    className="boton boton-secundario"
                     type="button"
                     disabled={eliminando}
                     onClick={() => {
@@ -211,6 +214,7 @@ function GestionCliente() {
                   </button>
 
                   <button
+                    className="boton boton-peligro"
                     type="button"
                     disabled={eliminando}
                     onClick={gestionarEliminacion}

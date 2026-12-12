@@ -275,7 +275,7 @@ function FormularioCliente({
           {enviando ? textoEnviando : textoBoton}
         </button>
         {esEdicion && onCancelar && (
-          <button type="button" onClick={onCancelar}>
+          <button className="boton boton-secundario" type="button" onClick={onCancelar}>
             Cancelar
           </button>
         )}
