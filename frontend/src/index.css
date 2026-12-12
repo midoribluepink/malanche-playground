@@ -125,7 +125,9 @@ nav a:hover, nav a[aria-current="page"] { background: var(--lila); }
   background: var(--lila);
 }
 
-.boton {
+.boton,
+.ficha + button,
+.ficha + div > button {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
@@ -237,6 +239,65 @@ tbody tr:nth-child(even) { background: #fcf9ff; }
 .ficha > div { padding: .8rem 1rem; border-radius: .75rem; background: #f8f4fd; }
 .ficha dd { margin: .35rem 0 0; min-height: 1.35em; overflow-wrap: anywhere; }
 
+/* Las acciones de eliminación se muestran inmediatamente después de la ficha. */
+.ficha + :is(button, div) {
+  margin-block-start: 1.25rem;
+}
+
+.ficha + div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid #e6b4c6;
+  border-radius: 1.25rem;
+  color: #732640;
+  background: #fff1f5;
+}
+
+.ficha + div > p {
+  flex-basis: 100%;
+  margin: 0 0 .35rem;
+}
+
+.ficha + button {
+  border-color: #e6b4c6;
+  color: #842848;
+  background: #fff1f5;
+}
+
+.ficha + div > button:first-of-type {
+  border-color: #cbbbd9;
+  color: var(--ciruela);
+  background: var(--papel);
+}
+
+.ficha + div > button:last-of-type {
+  background: #842848;
+}
+
+.ficha + button:hover {
+  background: #f9dce7;
+}
+
+.ficha + div > button:first-of-type:enabled:hover {
+  background: var(--lila);
+}
+
+.ficha + div > button:last-of-type:enabled:hover {
+  background: #68203a;
+}
+
+.ficha + div > button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.ficha + div + .error-general {
+  margin-block: .75rem 0;
+}
+
 @media (max-width: 46rem) {
   .portada { grid-template-columns: 1fr; }
   .portada-texto { padding-inline: .25rem; }
@@ -247,5 +308,6 @@ tbody tr:nth-child(even) { background: #fcf9ff; }
   .cabecera-interior { align-items: flex-start; flex-direction: column; }
   .formulario fieldset, .ficha { grid-template-columns: 1fr; }
   .formulario button { justify-self: stretch; }
+  .ficha + button, .ficha + div > button { width: 100%; }
   th, td { padding-inline: .65rem; }
 }
