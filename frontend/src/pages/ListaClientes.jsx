@@ -26,20 +26,23 @@ function ListaClientes() {
   }, []);
 
   return (
-    <section>
-      <Link to="/">Volver a inicio</Link>
-      <h1>Lista de clientes</h1>
-      {cargando && <p>Cargando...</p>}
-      {error && <p>{error}</p>}
+    <section className="pagina" aria-labelledby="titulo-lista">
+      <header className="encabezado-pagina encabezado-con-accion">
+        <h1 id="titulo-lista">Lista de clientes</h1>
+        <Link className="boton" to="/clientes/registrar">Registrar cliente</Link>
+      </header>
+      {cargando && <p className="estado" role="status">Cargando clientes…</p>}
+      {error && <p className="estado estado-error" role="alert">{error}</p>}
       {!cargando && !error && clientes.length === 0 && (
-        <p>La lista está vacía</p>
+        <p className="estado">Todavía no hay clientes registrados.</p>
       )}
       {!cargando && !error && clientes.length > 0 && (
-        <>
-          <TablaClientes clientes={clientes} />
-          <h2>Cantidad de clientes</h2>
-          <p>Total: {clientes.length}</p>
-        </>
+        <div className="panel panel-tabla">
+          <p className="total-clientes">Total de clientes <strong>{clientes.length}</strong></p>
+          <div className="tabla-desplazable">
+            <TablaClientes clientes={clientes} />
+          </div>
+        </div>
       )}
     </section>
   );

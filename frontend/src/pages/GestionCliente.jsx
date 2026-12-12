@@ -32,42 +32,66 @@ function GestionCliente() {
   }, [id]);
 
   return (
-    <section>
-      <Link to="/clientes">Volver a la lista de clientes</Link>
-      <h1>Gestión de cliente</h1>
-      {cargando && <p>Cargando cliente...</p>}
-      {error && <p role="alert">{error}</p>}
+    <section className="pagina" aria-labelledby="titulo-detalle">
+      <header className="encabezado-pagina">
+        <Link className="enlace-regreso" to="/clientes">
+          <span aria-hidden="true">←</span> Volver a clientes
+        </Link>
+        <h1 id="titulo-detalle">Ficha del cliente</h1>
+      </header>
+      {cargando && <p className="estado" role="status">Cargando cliente…</p>}
+      {error && <p className="estado estado-error" role="alert">{error}</p>}
       {!cargando && !error && cliente && (
-        <dl>
-          <dt>Nombre</dt>
-          <dd>{cliente.nombre}</dd>
+        <dl className="panel ficha">
+          <div>
+            <dt>Nombre</dt>
+            <dd>{cliente.nombre}</dd>
+          </div>
 
-          <dt>Apellidos</dt>
-          <dd>{cliente.apellidos}</dd>
+          <div>
+            <dt>Apellidos</dt>
+            <dd>{cliente.apellidos}</dd>
+          </div>
 
-          <dt>Edad</dt>
-          <dd>{cliente.edad}</dd>
+          <div>
+            <dt>Edad</dt>
+            <dd>{cliente.edad}</dd>
+          </div>
 
-          <dt>Teléfono</dt>
-          <dd>{cliente.telefono}</dd>
+          <div>
+            <dt>Teléfono</dt>
+            <dd>{cliente.telefono}</dd>
+          </div>
 
-          <dt>Fecha de nacimiento</dt>
-          <dd>{cliente.fecha_nacimiento}</dd>
+          <div>
+            <dt>Fecha de nacimiento</dt>
+            <dd>{cliente.fecha_nacimiento}</dd>
+          </div>
 
-          <dt>Fecha de Inicio</dt>
-          <dd>{cliente.fecha_inicio}</dd>
+          <div>
+            <dt>Fecha de Inicio</dt>
+            <dd>{cliente.fecha_inicio}</dd>
+          </div>
 
-          <dt>Género</dt>
-          <dd>{cliente.genero}</dd>
+          <div>
+            <dt>Género</dt>
+            <dd>{cliente.genero}</dd>
+          </div>
 
-          <dt>Teléfono de contacto</dt>
-          <dd>{cliente.telefono_contacto}</dd>
+          <div>
+            <dt>Teléfono de contacto</dt>
+            <dd>{cliente.telefono_contacto}</dd>
+          </div>
 
-          <dt>Suscripción</dt>
-          <dd>{cliente.suscripcion}</dd>
+          <div>
+            <dt>Suscripción</dt>
+            <dd>{cliente.suscripcion}</dd>
+          </div>
 
-          <dt>Correo electrónico</dt>
-          <dd>{cliente.correo}</dd>
+          <div>
+            <dt>Correo electrónico</dt>
+            <dd>{cliente.correo}</dd>
+          </div>
         </dl>
       )}
     </section>

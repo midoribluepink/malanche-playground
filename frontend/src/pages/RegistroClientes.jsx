@@ -17,9 +17,10 @@ function RegistroClientes() {
   }
 
   return (
-    <section>
-      <Link to="/">Volver a inicio</Link>
-      <h1>Registrar cliente</h1>
+    <section className="pagina pagina-formulario" aria-labelledby="titulo-registro">
+      <header className="encabezado-pagina">
+        <h1 id="titulo-registro">Registrar cliente</h1>
+      </header>
       {clienteRegistrado && (
         <div className="registro-exitoso" role="status">
           <p>

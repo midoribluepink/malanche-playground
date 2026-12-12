@@ -21,7 +21,7 @@ function TablaClientes({ clientes }) {
             <td>{cliente.apellidos}</td>
             <td>{cliente.edad}</td>
             <td>
-              <Link to={`/clientes/${cliente.id}`}>Gestionar</Link>
+              <Link className="enlace-tabla" to={`/clientes/${cliente.id}`}>Gestionar <span aria-hidden="true">→</span></Link>
             </td>
           </tr>
         ))}

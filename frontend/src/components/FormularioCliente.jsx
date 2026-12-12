@@ -83,154 +83,172 @@ function FormularioCliente({ onRegistrar }) {
   }
 
   return (
-    <form onSubmit={registrarCliente}>
+    <form className="panel formulario" onSubmit={registrarCliente}>
       {error && (
         <p className="error-general" role="alert">
           {error}
         </p>
       )}
       <fieldset disabled={enviando}>
-        <label htmlFor="nombre">Nombre:</label>
-        <input
-          id="nombre"
-          name="nombre"
-          type="text"
-          maxLength={100}
-          aria-invalid={Boolean(erroresCampos.nombre)}
-          value={formulario.nombre}
-          onChange={actualizarCampo}
-          required
-        />
-        {erroresCampos.nombre && (
-          <p className="error-campo">{erroresCampos.nombre.join(" ")}</p>
-        )}
+        <div className="campo">
+          <label htmlFor="nombre">Nombre:</label>
+          <input
+            id="nombre"
+            name="nombre"
+            type="text"
+            maxLength={100}
+            aria-invalid={Boolean(erroresCampos.nombre)}
+            value={formulario.nombre}
+            onChange={actualizarCampo}
+            required
+          />
+          {erroresCampos.nombre && (
+            <p className="error-campo">{erroresCampos.nombre.join(" ")}</p>
+          )}
+        </div>
 
-        <label htmlFor="apellidos">Apellidos:</label>
-        <input
-          id="apellidos"
-          name="apellidos"
-          type="text"
-          maxLength={150}
-          aria-invalid={Boolean(erroresCampos.apellidos)}
-          value={formulario.apellidos}
-          onChange={actualizarCampo}
-          required
-        />
-        {erroresCampos.apellidos && (
-          <p className="error-campo">{erroresCampos.apellidos.join(" ")}</p>
-        )}
+        <div className="campo">
+          <label htmlFor="apellidos">Apellidos:</label>
+          <input
+            id="apellidos"
+            name="apellidos"
+            type="text"
+            maxLength={150}
+            aria-invalid={Boolean(erroresCampos.apellidos)}
+            value={formulario.apellidos}
+            onChange={actualizarCampo}
+            required
+          />
+          {erroresCampos.apellidos && (
+            <p className="error-campo">{erroresCampos.apellidos.join(" ")}</p>
+          )}
+        </div>
 
-        <label htmlFor="telefono">Teléfono:</label>
-        <input
-          id="telefono"
-          type="tel"
-          name="telefono"
-          maxLength={20}
-          aria-invalid={Boolean(erroresCampos.telefono)}
-          value={formulario.telefono}
-          onChange={actualizarCampo}
-          required
-        />
-        {erroresCampos.telefono && (
-          <p className="error-campo">{erroresCampos.telefono.join(" ")}</p>
-        )}
+        <div className="campo">
+          <label htmlFor="telefono">Teléfono:</label>
+          <input
+            id="telefono"
+            type="tel"
+            name="telefono"
+            maxLength={20}
+            aria-invalid={Boolean(erroresCampos.telefono)}
+            value={formulario.telefono}
+            onChange={actualizarCampo}
+            required
+          />
+          {erroresCampos.telefono && (
+            <p className="error-campo">{erroresCampos.telefono.join(" ")}</p>
+          )}
+        </div>
 
-        <label htmlFor="fecha_nacimiento">Fecha de nacimiento:</label>
-        <input
-          id="fecha_nacimiento"
-          type="date"
-          name="fecha_nacimiento"
-          aria-invalid={Boolean(erroresCampos.fecha_nacimiento)}
-          value={formulario.fecha_nacimiento}
-          onChange={actualizarCampo}
-          required
-        />
-        {erroresCampos.fecha_nacimiento && (
-          <p className="error-campo">
-            {erroresCampos.fecha_nacimiento.join(" ")}
-          </p>
-        )}
+        <div className="campo">
+          <label htmlFor="fecha_nacimiento">Fecha de nacimiento:</label>
+          <input
+            id="fecha_nacimiento"
+            type="date"
+            name="fecha_nacimiento"
+            aria-invalid={Boolean(erroresCampos.fecha_nacimiento)}
+            value={formulario.fecha_nacimiento}
+            onChange={actualizarCampo}
+            required
+          />
+          {erroresCampos.fecha_nacimiento && (
+            <p className="error-campo">
+              {erroresCampos.fecha_nacimiento.join(" ")}
+            </p>
+          )}
+        </div>
 
-        <label htmlFor="fecha_inicio">Fecha de inicio:</label>
-        <input
-          id="fecha_inicio"
-          type="date"
-          name="fecha_inicio"
-          aria-invalid={Boolean(erroresCampos.fecha_inicio)}
-          value={formulario.fecha_inicio}
-          onChange={actualizarCampo}
-          required
-        />
-        {erroresCampos.fecha_inicio && (
-          <p className="error-campo">{erroresCampos.fecha_inicio.join(" ")}</p>
-        )}
+        <div className="campo">
+          <label htmlFor="fecha_inicio">Fecha de inicio:</label>
+          <input
+            id="fecha_inicio"
+            type="date"
+            name="fecha_inicio"
+            aria-invalid={Boolean(erroresCampos.fecha_inicio)}
+            value={formulario.fecha_inicio}
+            onChange={actualizarCampo}
+            required
+          />
+          {erroresCampos.fecha_inicio && (
+            <p className="error-campo">{erroresCampos.fecha_inicio.join(" ")}</p>
+          )}
+        </div>
 
-        <label htmlFor="genero">Género:</label>
-        <select
-          id="genero"
-          name="genero"
-          aria-invalid={Boolean(erroresCampos.genero)}
-          value={formulario.genero}
-          onChange={actualizarCampo}
-        >
-          <option value="">Selecciona una opción</option>
-          <option value="H">Hombre</option>
-          <option value="M">Mujer</option>
-          <option value="O">Otro</option>
-          <option value="P">Prefiero no decirlo</option>
-        </select>
-        {erroresCampos.genero && (
-          <p className="error-campo">{erroresCampos.genero.join(" ")}</p>
-        )}
+        <div className="campo">
+          <label htmlFor="genero">Género:</label>
+          <select
+            id="genero"
+            name="genero"
+            aria-invalid={Boolean(erroresCampos.genero)}
+            value={formulario.genero}
+            onChange={actualizarCampo}
+          >
+            <option value="">Selecciona una opción</option>
+            <option value="H">Hombre</option>
+            <option value="M">Mujer</option>
+            <option value="O">Otro</option>
+            <option value="P">Prefiero no decirlo</option>
+          </select>
+          {erroresCampos.genero && (
+            <p className="error-campo">{erroresCampos.genero.join(" ")}</p>
+          )}
+        </div>
 
-        <label htmlFor="telefono_contacto">Teléfono de contacto</label>
-        <input
-          id="telefono_contacto"
-          type="tel"
-          name="telefono_contacto"
-          maxLength={20}
-          aria-invalid={Boolean(erroresCampos.telefono_contacto)}
-          value={formulario.telefono_contacto}
-          onChange={actualizarCampo}
-        />
-        {erroresCampos.telefono_contacto && (
-          <p className="error-campo">
-            {erroresCampos.telefono_contacto.join(" ")}
-          </p>
-        )}
+        <div className="campo">
+          <label htmlFor="telefono_contacto">Teléfono de contacto</label>
+          <input
+            id="telefono_contacto"
+            type="tel"
+            name="telefono_contacto"
+            maxLength={20}
+            aria-invalid={Boolean(erroresCampos.telefono_contacto)}
+            value={formulario.telefono_contacto}
+            onChange={actualizarCampo}
+          />
+          {erroresCampos.telefono_contacto && (
+            <p className="error-campo">
+              {erroresCampos.telefono_contacto.join(" ")}
+            </p>
+          )}
+        </div>
 
-        <label htmlFor="suscripcion">Tipo de suscripcion:</label>
-        <select
-          id="suscripcion"
-          name="suscripcion"
-          value={formulario.suscripcion}
-          aria-invalid={Boolean(erroresCampos.suscripcion)}
-          onChange={actualizarCampo}
-          required
-        >
-          <option value="">Selecciona una opción</option>
-          <option value="pro">Pro</option>
-          <option value="plus">Plus</option>
-          <option value="n">Normal</option>
-        </select>
-        {erroresCampos.suscripcion && (
-          <p className="error-campo">{erroresCampos.suscripcion.join(" ")}</p>
-        )}
+        <div className="campo">
+          <label htmlFor="suscripcion">Tipo de suscripcion:</label>
+          <select
+            id="suscripcion"
+            name="suscripcion"
+            value={formulario.suscripcion}
+            aria-invalid={Boolean(erroresCampos.suscripcion)}
+            onChange={actualizarCampo}
+            required
+          >
+            <option value="">Selecciona una opción</option>
+            <option value="pro">Pro</option>
+            <option value="plus">Plus</option>
+            <option value="n">Normal</option>
+          </select>
+          {erroresCampos.suscripcion && (
+            <p className="error-campo">{erroresCampos.suscripcion.join(" ")}</p>
+          )}
+        </div>
 
-        <label htmlFor="correo">Correo electrónico:</label>
-        <input
-          id="correo"
-          type="email"
-          name="correo"
-          aria-invalid={Boolean(erroresCampos.correo)}
-          value={formulario.correo}
-          onChange={actualizarCampo}
-        />
-        {erroresCampos.correo && (
-          <p className="error-campo">{erroresCampos.correo.join(" ")}</p>
-        )}
+        <div className="campo">
+          <label htmlFor="correo">Correo electrónico:</label>
+          <input
+            id="correo"
+            type="email"
+            name="correo"
+            aria-invalid={Boolean(erroresCampos.correo)}
+            value={formulario.correo}
+            onChange={actualizarCampo}
+          />
+          {erroresCampos.correo && (
+            <p className="error-campo">{erroresCampos.correo.join(" ")}</p>
+          )}
+        </div>
 
-        <button type="submit">
+        <button className="boton" type="submit">
           {enviando ? "Registrando..." : "Registrar cliente"}
         </button>
       </fieldset>
