@@ -18,7 +18,7 @@ async function eliminarCliente(id) {
   });
 }
 
-// Actualiza los datos de un cliente
+// PATCH envía los campos modificados y devuelve el registro actualizado.
 async function actualizarCliente(id, datosCliente) {
   return await realizarPeticion(`/clientes/${id}/`, {
     method: "PATCH",

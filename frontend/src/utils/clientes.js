@@ -1,3 +1,5 @@
+// Selecciona los campos editables y convierte los valores nulos o ausentes
+// en cadenas vacías para los controles del formulario.
 function prepararDatosCliente(cliente) {
   return {
     nombre: cliente.nombre ?? "",

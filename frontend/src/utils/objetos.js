@@ -1,5 +1,5 @@
-// Detecta los cambios entre dos objetos y regresa
-// un objetos solo con los cambios
+// Recorre las claves del borrador y devuelve las que tienen un valor distinto
+// al original según la comparación estricta.
 function obtenerCambios(original, modificacion) {
   const cambios = {};
 

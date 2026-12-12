@@ -16,8 +16,8 @@ const FORMULARIO_INICIAL = {
   correo: "",
 };
 
-// Delega el alta en onRegistrar. Si esa función rechaza su promesa, el
-// formulario conserva los datos escritos y muestra el error.
+// Entrega el borrador a onEnviar. Si la operación falla, conserva lo escrito
+// y muestra los errores devueltos.
 function FormularioCliente({
   onEnviar,
   datosIniciales = FORMULARIO_INICIAL,
@@ -36,6 +36,7 @@ function FormularioCliente({
 
   const textoEnviando = esEdicion ? "Guardando..." : "Registrando...";
 
+  // En edición, el botón de guardar se habilita cuando cambia algún campo.
   const cambios = obtenerCambios(datosIniciales, formulario);
   const hayCambios = Object.keys(cambios).length > 0;
 
@@ -57,7 +58,7 @@ function FormularioCliente({
     });
   }
 
-  // Intercepta el envío del navegador y espera la confirmación antes de vaciar el formulario.
+  // Tras un envío exitoso, solo el modo de registro vacía el formulario.
   async function enviarFormulario(evento) {
     evento.preventDefault();
 

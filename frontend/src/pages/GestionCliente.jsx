@@ -44,7 +44,6 @@ function GestionCliente() {
     cargarCliente();
   }, [id]);
 
-  // Gestiona la eliminación de clientes y sus errores
   async function gestionarEliminacion() {
     if (eliminando) {
       return;
@@ -55,6 +54,7 @@ function GestionCliente() {
 
     try {
       await eliminarCliente(id);
+      // Reemplaza la entrada actual del historial para evitar volver a la ficha eliminada.
       navegar("/clientes", { replace: true });
     } catch (error) {
       setErrorEliminacion(error.message);
@@ -64,9 +64,11 @@ function GestionCliente() {
   }
 
   async function guardarCambios(formulario) {
+    // Compara con los mismos valores normalizados que recibió el formulario.
     const original = prepararDatosCliente(cliente);
     const cambios = obtenerCambios(original, formulario);
 
+    // El formulario usa una cadena vacía y la API recibe null al borrar la fecha.
     if (cambios.fecha_nacimiento === "") {
       cambios.fecha_nacimiento = null;
     }
@@ -112,7 +114,6 @@ function GestionCliente() {
               onCancelar={() => setEditando(false)}
             />
           ) : (
-            // MODO CONSULTA
             <>
               {actualizacionExitosa && (
                 <p role="status" className="registro-exitoso">
