@@ -1,14 +1,18 @@
+import Inicio from "./pages/Inicio";
+import ListaClientes from "./pages/ListaClientes";
 import RegistroClientes from "./pages/RegistroClientes";
+import GestionCliente from "./pages/GestionCliente";
+import { Routes, Route } from "react-router-dom";
 
-// Componente raíz sin props. Devuelve el marco de la aplicación y delega
-// la gestión de clientes a la página.
+// Cada ruta muestra una página. El segmento :id identifica al cliente en la vista de detalle.
 function App() {
   return (
-    <main>
-      <h1>Administración de gimnasio</h1>
-      <p>Sistema de gestión de clientes</p>
-      <RegistroClientes />
-    </main>
+    <Routes>
+      <Route path="/" element={<Inicio />} />
+      <Route path="/clientes/registrar" element={<RegistroClientes />} />
+      <Route path="/clientes" element={<ListaClientes />} />
+      <Route path="/clientes/:id" element={<GestionCliente />} />
+    </Routes>
   );
 }
 

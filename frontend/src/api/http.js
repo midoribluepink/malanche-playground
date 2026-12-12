@@ -1,7 +1,7 @@
 // Centraliza la URL base, el transporte con fetch y el acceso a la cookie CSRF.
 const API_URL = "http://localhost:8000";
 
-// Clase para manejar los errores HTTP
+// Conserva el estado HTTP y el cuerpo de error que puede usar el formulario.
 
 class ErrorHTTP extends Error {
   constructor(status, datos) {
@@ -21,10 +21,9 @@ class ErrorHTTP extends Error {
   }
 }
 
-// Petición asíncrona a una ruta relativa de la API. opciones contiene los
-// ajustes de fetch y puede sobrescribir sus valores predeterminados.
-// Resuelve con el JSON interpretado o con null si recibe 204. Rechaza ante
-// errores de red, estados HTTP sin éxito o un cuerpo que no se pueda leer como JSON.
+// Acepta una ruta relativa y opciones de fetch. Devuelve el JSON de las
+// respuestas exitosas, o null para 204. Los estados de error producen un ErrorHTTP
+// cuyo cuerpo queda en null si la respuesta no contiene JSON válido.
 async function realizarPeticion(ruta, opciones = {}) {
   const url = API_URL + ruta;
   const respuesta = await fetch(url, {
@@ -71,8 +70,7 @@ function obtenerCookie(nombre) {
   return null;
 }
 
-// Devuelve la promesa de GET /csrf/, que resuelve con el objeto del mensaje
-// de confirmación. El navegador recibe el token por Set-Cookie.
+// Solicita que el backend configure la cookie CSRF mediante Set-Cookie.
 function obtenerCSRF() {
   return realizarPeticion("/csrf/");
 }

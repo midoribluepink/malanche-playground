@@ -15,20 +15,17 @@ const FORMULARIO_INICIAL = {
   correo: "",
 };
 
-// Devuelve el formulario y delega el alta de clientes en la prop onRegistrar.
-// Espera que el callback reciba los campos actuales y rechace su promesa si falla el alta.
+// Delega el alta en onRegistrar. Si esa función rechaza su promesa, el
+// formulario conserva los datos escritos y muestra el error.
 function FormularioCliente({ onRegistrar }) {
-  // formulario contiene los valores editables que React refleja en los controles.
   const [formulario, setFormulario] = useState(FORMULARIO_INICIAL);
 
   const [erroresCampos, setErroresCampos] = useState({});
-  // enviando bloquea los controles mientras se espera la respuesta del alta.
-  // error guarda el mensaje del último intento fallido, o null.
+  // El fieldset se deshabilita durante el envío. error contiene el mensaje general.
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
 
-  // Recibe el evento de cambio y actualiza el campo identificado por name.
-  // Conserva el resto del borrador y no devuelve un valor.
+  // Usa name para actualizar el campo editado y borrar solo el error de ese campo.
   function actualizarCampo(evento) {
     const { name, value } = evento.target;
 
@@ -46,9 +43,7 @@ function FormularioCliente({ onRegistrar }) {
     });
   }
 
-  // Manejador asíncrono del envío. Recibe el evento, evita la navegación del
-  // formulario y espera el alta. Reinicia el borrador si la operación termina
-  // bien y lo conserva si falla. Su promesa se resuelve con undefined en ambos casos.
+  // Intercepta el envío del navegador y espera la confirmación antes de vaciar el formulario.
   async function registrarCliente(evento) {
     evento.preventDefault();
 
@@ -61,10 +56,7 @@ function FormularioCliente({ onRegistrar }) {
 
       setFormulario(FORMULARIO_INICIAL);
     } catch (error) {
-      console.log("Error capturado:", error);
-      console.log("Mensaje:", error.message);
-      console.log("Es ErrorHTTP:", error instanceof ErrorHTTP);
-
+      // Un 400 con un cuerpo JSON de tipo objeto puede contener errores por campo.
       if (
         error instanceof ErrorHTTP &&
         error.status === 400 &&

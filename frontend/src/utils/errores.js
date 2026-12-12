@@ -1,3 +1,5 @@
+// Convierte cada mensaje en una lista. non_field_errors y detail se muestran
+// como avisos generales y las demás claves se asocian con campos del formulario.
 function separarErroresValidacion(datos) {
   const errores = {
     erroresCampos: {},

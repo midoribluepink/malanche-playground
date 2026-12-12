@@ -1,13 +1,16 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.jsx";
 
-// Punto de entrada que monta la aplicación y aplica los estilos globales.
-// StrictMode puede repetir el ciclo de los efectos en desarrollo para detectar
-// efectos que necesitan limpieza.
+// BrowserRouter usa la URL del navegador para resolver las rutas de App.
+// En desarrollo, StrictMode puede ejecutar los efectos un ciclo adicional para
+// detectar problemas de limpieza.
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </StrictMode>,
 );

@@ -1,20 +1,21 @@
 // Define las operaciones de clientes y delega el transporte al módulo HTTP.
 import { obtenerCookie, obtenerCSRF, realizarPeticion } from "./http";
 
-// Operación asíncrona sin argumentos. Resuelve con la lista de clientes
-// devuelta por la API. Los fallos de la petición se propagan al llamador.
 async function obtenerClientes() {
   return await realizarPeticion("/clientes/");
 }
 
-// Operación asíncrona que recibe los datos del cliente y resuelve con el
-// registro creado por el servidor. La promesa rechaza si falta el token
-// después de solicitarlo o si falla alguna de las peticiones.
+// Consulta el detalle con el ID que la página obtiene de la URL.
+async function obtenerCliente(id) {
+  return await realizarPeticion(`/clientes/${id}/`);
+}
+
+// Devuelve el registro creado por la API. El ID de la respuesta permite abrir el detalle.
 async function crearCliente(datosCliente) {
   let token = obtenerCookie("csrftoken");
 
-  // Si csrftoken aún no es visible, se pide al backend que lo envíe como
-  // cookie. Después se lee de nuevo para copiar su valor en X-CSRFToken.
+  // Si aún falta la cookie, se solicita al backend y se vuelve a leer para
+  // enviar su valor en el encabezado X-CSRFToken del POST.
   if (!token) {
     await obtenerCSRF();
     token = obtenerCookie("csrftoken");
@@ -40,4 +41,4 @@ async function crearCliente(datosCliente) {
   return clienteRegistrado;
 }
 
-export { obtenerClientes, crearCliente };
+export { obtenerClientes, crearCliente, obtenerCliente };
