@@ -7,10 +7,14 @@ function Inicio() {
     <section className="portada" aria-labelledby="titulo-inicio">
       <div className="portada-texto">
         <h1 id="titulo-inicio">Administración del gimnasio</h1>
-        <p className="portada-mensaje">Que conste que ordené las fichas porque quise.</p>
+        <p className="portada-mensaje">Entrena con waifus uwu</p>
         <div className="acciones">
-          <Link className="boton" to="/clientes">Ver clientes <span aria-hidden="true">→</span></Link>
-          <Link className="boton boton-suave" to="/clientes/registrar">Registrar cliente</Link>
+          <Link className="boton" to="/clientes">
+            Ver clientes <span aria-hidden="true">→</span>
+          </Link>
+          <Link className="boton boton-suave" to="/clientes/registrar">
+            Registrar cliente
+          </Link>
         </div>
       </div>
       <img
